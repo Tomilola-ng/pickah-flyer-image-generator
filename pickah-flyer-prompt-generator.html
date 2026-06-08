@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pickah-Flyer-Prompt-Generator</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            instrument: ['"Instrument Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            inter: ['Inter', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            pickahGreen: '#279830',
+            pickahNavy: '#031428'
+          },
+          boxShadow: {
+            soft: '0 20px 60px rgba(3, 20, 40, 0.08)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: "Instrument Sans", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    textarea,
+    input,
+    select {
+      outline: none;
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    .field:focus-within {
+      border-color: #279830;
+      box-shadow: 0 0 0 4px rgba(39, 152, 48, 0.08);
+    }
+
+    .soft-grid {
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(39, 152, 48, 0.12) 1px, transparent 0);
+      background-size: 28px 28px;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-pickahNavy">
+  <main class="mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-10">
+    <section class="relative mb-8 overflow-hidden rounded-[2rem] bg-white p-6 shadow-soft ring-1 ring-slate-200 md:p-9">
+      <div class="soft-grid pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-70"></div>
+      <div class="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <div class="mb-4 inline-flex items-center gap-2 rounded-full bg-green-50 px-3 py-2 text-xs font-extrabold uppercase tracking-[0.18em] text-pickahGreen">
+            <i class="fa-solid fa-location-dot"></i>
+            Pickah Design System
+          </div>
+
+          <h1 class="max-w-3xl font-instrument text-4xl font-black tracking-[-0.04em] md:text-6xl">
+            Flyer Prompt Generator
+          </h1>
+
+          <p class="mt-4 max-w-2xl font-inter text-base leading-7 text-slate-600">
+            Generate consistent Pickah flyer prompts with small logo, Instrument Sans / Inter typography, clean whitespace, one large visual, and no random icons.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <button id="randomizeBtn" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-pickahGreen px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:-translate-y-0.5 hover:opacity-95">
+            <i class="fa-solid fa-shuffle"></i>
+            Randomize
+          </button>
+          <button id="resetBtn" class="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-extrabold text-pickahNavy transition hover:bg-slate-50">
+            <i class="fa-solid fa-rotate-left"></i>
+            Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid gap-6 lg:grid-cols-[1fr_1.05fr]">
+      <form id="promptForm" class="rounded-[2rem] bg-white p-5 shadow-soft ring-1 ring-slate-200 md:p-6">
+        <div class="mb-6 flex items-start justify-between gap-4">
+          <div>
+            <h2 class="font-instrument text-2xl font-black tracking-tight">
+              Prompt Inputs
+            </h2>
+            <p class="mt-1 font-inter text-sm text-slate-500">
+              Required fields are marked. Everything else can be left empty.
+            </p>
+          </div>
+          <span class="rounded-full bg-green-50 px-3 py-1 text-xs font-extrabold text-pickahGreen">
+            v2
+          </span>
+        </div>
+
+        <div class="space-y-5">
+          <div class="field rounded-2xl border border-slate-200 bg-slate-50 p-4 transition">
+            <label class="mb-2 flex items-center justify-between gap-3 text-sm font-extrabold">
+              <span class="flex items-center gap-2">
+                <i class="fa-regular fa-lightbulb text-pickahGreen"></i>
+                Flyer idea / campaign angle
+              </span>
+              <span class="text-xs font-bold text-slate-400">Required</span>
+            </label>
+            <textarea id="idea" rows="3" class="w-full resize-none bg-transparent font-inter text-sm text-pickahNavy placeholder:text-slate-400" placeholder="Example: Online vendors are tired of guessing whether riders are verified, reliable, and accountable."></textarea>
+          </div>
+
+          <div class="field rounded-2xl border border-slate-200 bg-slate-50 p-4 transition">
+            <label class="mb-2 flex items-center justify-between gap-3 text-sm font-extrabold">
+              <span class="flex items-center gap-2">
+                <i class="fa-regular fa-image text-pickahGreen"></i>
+                Large image / main visual description
+              </span>
+              <span class="text-xs font-bold text-slate-400">Required</span>
+            </label>
+            <textarea id="largeImage" rows="3" class="w-full resize-none bg-transparent font-inter text-sm text-pickahNavy placeholder:text-slate-400" placeholder="Example: A large white teaching board in the center showing five delivery trust questions."></textarea>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2">
+            <div class="field rounded-2xl border border-slate-200 bg-slate-50 p-4 transition">
+              <label class="mb-2 flex items-center justify-between gap-3 text-sm font-extrabold">
+                <span class="flex items-center gap-2">
+                  <i class="fa-solid fa-heading text-pickahGreen"></i>
+                  Punchline / headline
+                </span>
+                <span class="text-xs font-bold text-slate-400">Optional</span>
+              </label>
+              <input id="headline" class="w-full bg-transparent font-inter text-sm text-pickahNavy placeholder:text-slate-400" value="Got these delivery questions?" />
+            </div>
+
+            <div class="field rounded-2xl border border-slate-200 bg-slate-50 p-4 transition">
+              <label class="mb-2 flex items-center justify-between gap-3 text-sm font-extrabold">
+                <span class="flex items-center gap-2">
+                  <i class="fa-solid fa-bullhorn text-pickahGreen"></i>
+                  CTA text
+                </span>
+                <span class="text-xs font-bold text-slate-400">Optional</span>
+              </label>
+              <input id="cta" class="w-full bg-transparent font-inter text-sm text-pickahNavy placeholder:text-slate-400" value="Join the waitlist." />
+            </div>
+          </div>
+
+          <div class="field rounded-2xl border border-slate-200 bg-slate-50 p-4 transition">
+            <label class="mb-2 flex items-center justify-between gap-3 text-sm font-extrabold">
+              <span class="flex items-center gap-2">
+                <i class="fa-regular fa-message text-pickahGreen"></i>
+                Short body / support line
+              </span>
+              <span class="text-xs font-bold text-slate-400">Optional</span>
+            </label>
+            <textarea id="bodyCopy" rows="2" class="w-full resize-none bg-transparent font-inter text-sm text-pickahNavy placeholder:text-slate-400" placeholder="Example: Pickah is being built to make delivery easier, safer, and more accountable for online vendors."></textarea>
+          </div>
+
+          <div class="field rounded-2xl border border-slate-200 bg-slate-50 p-4 transition">
+            <label class="mb-2 flex items-center justify-between gap-3 text-sm font-extrabold">
+              <span class="flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-pickahGreen"></i>
+                Board / main content points
+              </span>
+              <span class="text-xs font-bold text-slate-400">Optional</span>
+            </label>
+            <textarea id="points" rows="6" class="w-full resize-none bg-transparent font-inter text-sm text-pickahNavy placeholder:text-slate-400" placeholder="Add one point per line. Leave empty if the design does not need a board/list.">Where to find a KYC verified rider?
+Can they pick up on time?
+Can they handle goods safely?
+Can your customer trust the process?
+Will the delivery be completed?</textarea>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2">
+            <div class="field rounded-2xl border border-slate-200 bg-slate-50 p-4 transition">
+              <label class="mb-2 flex items-center justify-between gap-3 text-sm font-extrabold">
+                <span class="flex items-center gap-2">
+                  <i class="fa-solid fa-globe text-pickahGreen"></i>
+                  Website
+                </span>
+                <span class="text-xs font-bold text-slate-400">Optional</span>
+              </label>
+              <input id="website" class="w-full bg-transparent font-inter text-sm text-pickahNavy placeholder:text-slate-400" value="pickah.com" />
+            </div>
+
+            <div class="field rounded-2xl border border-slate-200 bg-slate-50 p-4 transition">
+              <label class="mb-2 flex items-center justify-between gap-3 text-sm font-extrabold">
+                <span class="flex items-center gap-2">
+                  <i class="fa-solid fa-paper-plane text-pickahGreen"></i>
+                  CTA icon
+                </span>
+                <span class="text-xs font-bold text-slate-400">Optional</span>
+              </label>
+              <select id="ctaIcon" class="w-full bg-transparent font-inter text-sm text-pickahNavy">
+                <option value="paper airplane">Paper airplane</option>
+                <option value="arrow">Arrow</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2">
+            <div class="field rounded-2xl border border-slate-200 bg-slate-50 p-4 transition">
+              <label class="mb-2 flex items-center gap-2 text-sm font-extrabold">
+                <i class="fa-solid fa-palette text-pickahGreen"></i>
+                Background style
+              </label>
+              <select id="bgStyle" class="w-full bg-transparent font-inter text-sm text-pickahNavy">
+                <option value="white-center">White background — centered content</option>
+                <option value="secondary-left-right">Deep navy background — left/right columns</option>
+                <option value="green-bottom-fade">White background — green bottom fade</option>
+                <option value="split-card">Light background — large card layout</option>
+                <option value="minimal-board">Minimal board-focused layout</option>
+              </select>
+              <div class="mt-3 flex items-center gap-3">
+                <div id="swatch" class="h-8 flex-1 rounded-xl border border-slate-200 bg-white"></div>
+                <span id="hexLabel" class="font-inter text-xs font-bold text-slate-500">#FFFFFF</span>
+              </div>
+            </div>
+
+            <div class="field rounded-2xl border border-slate-200 bg-slate-50 p-4 transition">
+              <label class="mb-2 flex items-center gap-2 text-sm font-extrabold">
+                <i class="fa-solid fa-up-down-left-right text-pickahGreen"></i>
+                Large visual position
+              </label>
+              <select id="imagePosition" class="w-full bg-transparent font-inter text-sm text-pickahNavy">
+                <option value="center">Center</option>
+                <option value="right">Right column</option>
+                <option value="left">Left column</option>
+                <option value="top">Top hero visual</option>
+                <option value="bottom">Bottom hero visual</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2">
+            <label class="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 font-inter text-sm font-bold">
+              <input id="allowInversion" type="checkbox" checked class="h-4 w-4 accent-pickahGreen" />
+              Allow randomized inverted layouts
+            </label>
+
+            <label class="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 font-inter text-sm font-bold">
+              <input id="strictMode" type="checkbox" checked class="h-4 w-4 accent-pickahGreen" />
+              Strict brand consistency
+            </label>
+          </div>
+        </div>
+
+        <button type="button" id="generateBtn" class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-pickahNavy px-5 py-4 text-sm font-black text-white transition hover:-translate-y-0.5 hover:opacity-95">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          Generate Prompt
+        </button>
+      </form>
+
+      <section class="rounded-[2rem] bg-white p-5 shadow-soft ring-1 ring-slate-200 md:p-6">
+        <div class="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="font-instrument text-2xl font-black tracking-tight">Generated Prompt</h2>
+            <p id="layoutName" class="mt-1 font-inter text-sm font-bold text-pickahGreen">Layout: White background — centered content</p>
+          </div>
+
+          <div class="flex gap-2">
+            <button id="copyBtn" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 font-inter text-sm font-extrabold hover:bg-slate-50">
+              <i class="fa-regular fa-copy"></i>
+              Copy
+            </button>
+            <button id="downloadBtn" class="inline-flex items-center gap-2 rounded-xl bg-green-50 px-4 py-2 font-inter text-sm font-extrabold text-pickahGreen hover:bg-green-100">
+              <i class="fa-solid fa-download"></i>
+              .txt
+            </button>
+          </div>
+        </div>
+
+        <textarea id="output" rows="32" class="w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 p-4 font-inter text-sm leading-6 text-pickahNavy"></textarea>
+
+        <div class="mt-4 rounded-2xl bg-slate-50 p-4">
+          <p class="font-inter text-xs leading-5 text-slate-500">
+            <strong class="text-pickahNavy">Tip:</strong> For best consistency, only change the idea and large image description. Leave optional fields empty when you want the generator to supply safe defaults.
+          </p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const defaults = {
+      idea: "",
+      largeImage: "",
+      headline: "Got these delivery questions?",
+      bodyCopy: "",
+      points: `Where to find a KYC verified rider?
+Can they pick up on time?
+Can they handle goods safely?
+Can your customer trust the process?
+Will the delivery be completed?`,
+      cta: "Join the waitlist.",
+      website: "pickah.com",
+      bgStyle: "white-center",
+      imagePosition: "center",
+      ctaIcon: "paper airplane",
+      allowInversion: true,
+      strictMode: true
+    };
+
+    const layouts = [
+      {
+        id: "white-center",
+        name: "White background — centered content",
+        hex: "#FFFFFF",
+        swatch: "linear-gradient(135deg, #ffffff, #f8fafc)",
+        instruction: "Use a white/light background with a centered vertical layout. Place the small Pickah logo at the top-left and the website at the top-right. Put the punchline centered below. Place one large main visual in the center. Keep the CTA centered near the bottom."
+      },
+      {
+        id: "secondary-left-right",
+        name: "Deep navy background — left/right columns",
+        hex: "#031428",
+        swatch: "linear-gradient(135deg, #031428, #08213f)",
+        instruction: "Use Pickah deep navy #031428 as the main background. Create a clean left/right column layout. Use the left column for headline, short body, and CTA. Use the right column for one large main visual. Keep the logo small at the top-left. Use green #279830 for CTA and highlights. Do not add random floating icons."
+      },
+      {
+        id: "green-bottom-fade",
+        name: "White background — green bottom fade",
+        hex: "#FFFFFF → #279830 fade",
+        swatch: "linear-gradient(180deg, #ffffff 0%, #ffffff 55%, rgba(39,152,48,0.28) 100%)",
+        instruction: "Use a clean white background with a soft green fade rising from the bottom. Keep the layout centered. Small logo top-left, website top-right, headline centered, one large image centered, then the CTA in the faded green bottom area."
+      },
+      {
+        id: "split-card",
+        name: "Light background — large card layout",
+        hex: "#F8FAFC",
+        swatch: "linear-gradient(135deg, #f8fafc, #ffffff)",
+        instruction: "Use a light background with one large rounded card as the main layout container. Keep the Pickah logo small. Place the large visual inside the card with clean whitespace. Use the headline and CTA in a structured, premium layout."
+      },
+      {
+        id: "minimal-board",
+        name: "Minimal board-focused layout",
+        hex: "#FFFFFF / #EEF8EF",
+        swatch: "linear-gradient(135deg, #ffffff, #eef8ef)",
+        instruction: "Make the main visual the hero. Use one large board, product mockup, phone screen, or image as the visual centerpiece. Keep text minimal: one punchline, one short support line, and the CTA. No icons except CTA icon when useful."
+      }
+    ];
+
+    function el(id) {
+      return document.getElementById(id);
+    }
+
+    function currentLayout() {
+      return layouts.find(l => l.id === el("bgStyle").value) || layouts[0];
+    }
+
+    function optionalLine(label, value, fallback = "") {
+      const clean = (value || "").trim();
+      if (!clean && !fallback) return "";
+      return `${label}:\n"${clean || fallback}"\n`;
+    }
+
+    function updateSwatch() {
+      const layout = currentLayout();
+      el("swatch").style.background = layout.swatch;
+      el("hexLabel").textContent = layout.hex;
+      el("layoutName").textContent = "Layout: " + layout.name;
+    }
+
+    function randomizeLayout() {
+      const layout = layouts[Math.floor(Math.random() * layouts.length)];
+      el("bgStyle").value = layout.id;
+
+      const positions = ["center", "right", "left", "top", "bottom"];
+      if (el("allowInversion").checked) {
+        if (layout.id === "white-center" || layout.id === "green-bottom-fade" || layout.id === "minimal-board") {
+          el("imagePosition").value = "center";
+        } else {
+          el("imagePosition").value = positions[Math.floor(Math.random() * positions.length)];
+        }
+      }
+
+      updateSwatch();
+      generatePrompt();
+    }
+
+    function numberedPoints() {
+      const points = el("points").value
+        .split("\n")
+        .map(p => p.trim())
+        .filter(Boolean);
+
+      if (!points.length) {
+        return "";
+      }
+
+      return points.map((p, i) => `${i + 1}. ${p}`).join("\n");
+    }
+
+    function generatePrompt() {
+      const layout = currentLayout();
+
+      const idea = el("idea").value.trim() || "Create a Pickah flyer around delivery trust, accountability, and confidence for online vendors.";
+      const largeImage = el("largeImage").value.trim() || "One large clean hero image that clearly represents the campaign idea.";
+      const headline = el("headline").value.trim();
+      const body = el("bodyCopy").value.trim();
+      const cta = el("cta").value.trim() || "Join the waitlist.";
+      const website = el("website").value.trim();
+      const ctaIcon = el("ctaIcon").value;
+      const imagePosition = el("imagePosition").value;
+      const points = numberedPoints();
+      const strict = el("strictMode").checked;
+
+      const prompt = `Create a square 1:1 promotional flyer for Pickah.
+
+PROJECT:
+Pickah-Flyer-Prompt-Generator output.
+
+BRAND:
+Use Pickah colors:
+- Primary green: #279830
+- Deep navy / secondary: #031428
+Use Instrument Sans or DM Sans style typography for the main design.
+Use Inter style typography for smaller body text.
+Use the official Pickah logo, but keep it small, neat, and understated.
+Do not make the logo large.
+${strict ? "Keep the design strongly consistent with previous Pickah flyers." : "Allow slight visual variation while keeping the Pickah brand recognizable."}
+
+LAYOUT TYPE:
+${layout.name}
+${layout.instruction}
+
+CAMPAIGN IDEA:
+${idea}
+
+MAIN VISUAL:
+Use exactly one large main visual.
+Large image description:
+${largeImage}
+
+Large visual position: ${imagePosition}.
+Do not add random floating icons.
+Do not add busy background illustrations.
+Do not clutter the design.
+Use whitespace generously.
+
+${headline ? `HEADLINE / PUNCHLINE:\n"${headline}"\n` : `HEADLINE / PUNCHLINE:\nCreate a short punchy headline based on the campaign idea. Keep it under 7 words if possible.\n`}
+${body ? `SHORT SUPPORT COPY:\n"${body}"\n` : `SHORT SUPPORT COPY:\nOptional. Add one short support line only if the design needs it. Keep it concise and avoid paragraph-heavy copy.\n`}
+${points ? `MAIN BOARD / LIST / CONTENT POINTS:\n${points}\n` : `MAIN BOARD / LIST / CONTENT POINTS:\nNo list is required unless it improves the design. Do not invent unnecessary content blocks.\n`}
+CTA:
+Use this exact CTA text:
+"${cta}"
+
+CTA icon:
+${ctaIcon === "none" ? "Do not use a CTA icon." : `Use a small ${ctaIcon} icon beside the CTA only if it looks clean.`}
+
+${website ? `WEBSITE:\nAdd the website text clearly but subtly: "${website}"\n` : `WEBSITE:\nNo website text required.\n`}
+
+STYLE RULES:
+- Clean, modern, premium startup flyer.
+- Square aspect ratio, 1:1.
+- High contrast and readable text.
+- One large image only.
+- No random decorative icons.
+- No complex background.
+- Keep the logo small.
+- Use green #279830 for highlights, buttons, number badges, or bottom fade.
+- Use deep navy #031428 for important text.
+- Make the final image feel consistent, branded, and social-media ready.`;
+
+      el("output").value = prompt;
+    }
+
+    async function copyPrompt() {
+      const text = el("output").value;
+      await navigator.clipboard.writeText(text);
+      const original = el("copyBtn").innerHTML;
+      el("copyBtn").innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+      setTimeout(() => el("copyBtn").innerHTML = original, 1200);
+    }
+
+    function downloadPrompt() {
+      const blob = new Blob([el("output").value], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pickah-flyer-prompt.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetForm() {
+      Object.entries(defaults).forEach(([key, value]) => {
+        const node = el(key);
+        if (!node) return;
+        if (node.type === "checkbox") {
+          node.checked = value;
+        } else {
+          node.value = value;
+        }
+      });
+
+      updateSwatch();
+      generatePrompt();
+    }
+
+    el("generateBtn").addEventListener("click", generatePrompt);
+    el("randomizeBtn").addEventListener("click", randomizeLayout);
+    el("resetBtn").addEventListener("click", resetForm);
+    el("copyBtn").addEventListener("click", copyPrompt);
+    el("downloadBtn").addEventListener("click", downloadPrompt);
+    el("bgStyle").addEventListener("change", () => { updateSwatch(); generatePrompt(); });
+
+    ["idea", "largeImage", "headline", "bodyCopy", "points", "cta", "website", "imagePosition", "ctaIcon", "strictMode", "allowInversion"].forEach(id => {
+      const node = el(id);
+      if (node) {
+        node.addEventListener("input", generatePrompt);
+        node.addEventListener("change", generatePrompt);
+      }
+    });
+
+    updateSwatch();
+    generatePrompt();
+  </script>
+</body>
+</html>
